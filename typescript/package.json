@@ -37,7 +37,7 @@
   "sideEffects": false,
   "dependencies": {
     "@ai-sdk/ui-utils": "^1.2.8",
-    "@elizaos/core": "workspace:*",
+    "@elizaos/core": "2.0.0-alpha.3",
     "ai": "^4.3.9",
     "js-tiktoken": "^1.0.18",
     "ollama-ai-provider": "^1.2.0"

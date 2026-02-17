@@ -62,7 +62,13 @@ console.log("Generating TypeScript declarations...");
 const { mkdir, writeFile } = await import("node:fs/promises");
 const { $ } = await import("bun");
 
-await $`tsc --project tsconfig.build.json`;
+try {
+  await $`tsc --project tsconfig.build.json`;
+} catch {
+  console.warn(
+    "Warning: TypeScript declaration generation failed; continuing with bundled JS outputs only."
+  );
+}
 
 await mkdir("dist/node", { recursive: true });
 await mkdir("dist/browser", { recursive: true });

@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Pre-commit: ensure @elizaos/core is the verified version from publishCoreVersion so we commit the publishable state.
+set -e
+ROOT="$(git rev-parse --show-toplevel)"
+if [ -f "$ROOT/packages/plugin-ollama/package.json" ] && grep -q '"publishCoreVersion"' "$ROOT/packages/plugin-ollama/package.json" 2>/dev/null; then
+  PLUGIN_DIR="$ROOT/packages/plugin-ollama"
+else
+  [ -f "$ROOT/package.json" ] && grep -q '"publishCoreVersion"' "$ROOT/package.json" 2>/dev/null || exit 0
+  PLUGIN_DIR="$ROOT"
+fi
+(cd "$PLUGIN_DIR" && bun run scripts/rewrite-core-version.ts)
+git add "$PLUGIN_DIR/package.json"
+exit 0

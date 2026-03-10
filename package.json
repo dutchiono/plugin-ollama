@@ -37,8 +37,13 @@
     "format": "prettier --write ./src",
     "format:check": "prettier --check ./src",
     "test": "bun test",
-    "postinstall": "bun scripts/install-ollama.js"
+    "postinstall": "bun scripts/install-ollama.js",
+    "prepare-publish": "bun run scripts/rewrite-core-version.ts",
+    "restore-workspace": "bun run scripts/rewrite-core-version.ts --restore",
+    "prepublishOnly": "bun run scripts/rewrite-core-version.ts",
+    "install-git-hooks": "bun run scripts/install-git-hooks.ts"
   },
+  "publishCoreVersion": "1.7.2",
   "publishConfig": {
     "access": "public"
   },

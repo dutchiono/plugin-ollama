@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Post-checkout: in a monorepo, set @elizaos/core back to workspace:* so dev uses local core.
+# Skip when this is the standalone repo (no workspace to link).
+set -e
+ROOT="$(git rev-parse --show-toplevel)"
+if [ -f "$ROOT/packages/plugin-ollama/package.json" ] && grep -q '"publishCoreVersion"' "$ROOT/packages/plugin-ollama/package.json" 2>/dev/null; then
+  PLUGIN_DIR="$ROOT/packages/plugin-ollama"
+  (cd "$PLUGIN_DIR" && bun run scripts/rewrite-core-version.ts --restore)
+fi
+# If repo root has publishCoreVersion (standalone), do not restore — keep committed version for installs.
+exit 0

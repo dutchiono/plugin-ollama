@@ -31,7 +31,7 @@
   },
   "scripts": {
     "build": "bun run build.ts",
-    "dev": "bun run build.ts --watch",
+    "dev": "bun run build.ts",
     "lint": "prettier --write ./src",
     "clean": "rm -rf dist .turbo node_modules .turbo-tsconfig.json tsconfig.tsbuildinfo",
     "format": "prettier --write ./src",

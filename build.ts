@@ -33,24 +33,14 @@ async function build() {
   console.log(`✅ Build complete in ${((Date.now() - esmStart) / 1000).toFixed(2)}s`);
 
   const dtsStart = Date.now();
-  if (true) { // Always generate .d.ts
-    console.log("📝 Generating TypeScript declarations...");
-    try {
-      await $`tsc --project tsconfig.build.json`;
-      console.log(`✅ Declarations generated in ${((Date.now() - dtsStart) / 1000).toFixed(2)}s`);
-    } catch (error) {
-      console.warn(`⚠️  TypeScript declaration generation had errors (${((Date.now() - dtsStart) / 1000).toFixed(2)}s)`);
-      console.warn("   Build will continue - fix type errors when possible");
-    }
-  } else {
-    console.log("🔍 Type checking...");
-    try {
-      await $`tsc --noEmit --incremental --project tsconfig.build.json`;
-      console.log(`✅ Type check passed in ${((Date.now() - dtsStart) / 1000).toFixed(2)}s`);
-    } catch (error) {
-      console.warn(`⚠️  Type checking had errors (${((Date.now() - dtsStart) / 1000).toFixed(2)}s)`);
-      console.warn("   Build will continue - fix type errors when possible");
-    }
+  console.log("📝 Generating TypeScript declarations...");
+  try {
+    await $`tsc --project tsconfig.build.json`;
+    console.log(`✅ Declarations generated in ${((Date.now() - dtsStart) / 1000).toFixed(2)}s`);
+  } catch (error) {
+    // Note: Declaration errors are logged but do not fail the build to allow iteration during development
+    console.warn(`⚠️  TypeScript declaration generation had errors (${((Date.now() - dtsStart) / 1000).toFixed(2)}s)`);
+    console.warn("   Build will continue - fix type errors when possible");
   }
 
   console.log(`🎉 All builds finished in ${((Date.now() - totalStart) / 1000).toFixed(2)}s`);

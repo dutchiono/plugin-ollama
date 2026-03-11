@@ -12,6 +12,7 @@ async function build() {
   // Use the clean script from package.json
   if (pkg.scripts?.clean) {
     console.log("🧹 Cleaning...");
+    // Note: always runs clean to ensure a fresh build environment without stale artifacts
     await $`bun run clean`.quiet();
   }
 

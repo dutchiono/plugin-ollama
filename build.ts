@@ -34,14 +34,8 @@ async function build() {
 
   const dtsStart = Date.now();
   console.log("📝 Generating TypeScript declarations...");
-  try {
-    await $`tsc --project tsconfig.build.json`;
-    console.log(`✅ Declarations generated in ${((Date.now() - dtsStart) / 1000).toFixed(2)}s`);
-  } catch (error) {
-    // Note: Declaration errors are logged but do not fail the build to allow iteration during development
-    console.warn(`⚠️  TypeScript declaration generation had errors (${((Date.now() - dtsStart) / 1000).toFixed(2)}s)`);
-    console.warn("   Build will continue - fix type errors when possible");
-  }
+  await $`tsc --project tsconfig.build.json`;
+  console.log(`✅ Declarations generated in ${((Date.now() - dtsStart) / 1000).toFixed(2)}s`);
 
   console.log(`🎉 All builds finished in ${((Date.now() - totalStart) / 1000).toFixed(2)}s`);
 }

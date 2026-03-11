@@ -329,7 +329,7 @@ export const ollamaPlugin: Plugin = {
       try {
         const baseURL = getBaseURL(runtime);
         const ollama = createOllama({
-          fetch: runtime.fetch,
+          fetch: createFetchWithTimeout(runtime.fetch),
           baseURL,
         });
 

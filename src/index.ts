@@ -3,11 +3,11 @@ import type {
   ObjectGenerationParams,
   Plugin,
   TextEmbeddingParams,
-} from "@elizaos/core";
-import { type GenerateTextParams, ModelType, logger } from "@elizaos/core";
-import { generateObject, streamText, embed } from "ai";
-import type { EmbeddingModel, LanguageModel } from "ai";
-import { createOllama } from "ollama-ai-provider";
+} from '@elizaos/core';
+import { type GenerateTextParams, ModelType, logger } from '@elizaos/core';
+import { generateObject, streamText, embed } from 'ai';
+import type { EmbeddingModel, LanguageModel } from 'ai';
+import { createOllama } from 'ollama-ai-provider';
 
 // Default Ollama API URL
 const OLLAMA_API_URL = 'http://localhost:11434/api';
@@ -85,10 +85,32 @@ function createFetchWithTimeout(
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
+    const existingSignal = init?.signal;
+    let signalToUse: AbortSignal;
+
+    if (existingSignal) {
+      if (typeof AbortSignal !== 'undefined' && 'any' in AbortSignal) {
+        signalToUse = (AbortSignal as unknown as { any: (signals: AbortSignal[]) => AbortSignal }).any([existingSignal, controller.signal]);
+      } else {
+        if (existingSignal.aborted) {
+          controller.abort((existingSignal as AbortSignal & { reason?: unknown }).reason);
+        } else {
+          existingSignal.addEventListener(
+            'abort',
+            () => controller.abort((existingSignal as AbortSignal & { reason?: unknown }).reason),
+            { once: true }
+          );
+        }
+        signalToUse = controller.signal;
+      }
+    } else {
+      signalToUse = controller.signal;
+    }
+
     try {
       const response = await fetchFn(input, {
         ...init,
-        signal: controller.signal,
+        signal: signalToUse,
       });
       return response;
     } finally {
@@ -193,7 +215,7 @@ async function generateOllamaText(
     presencePenalty: number;
     stopSequences: string[];
   },
-  runtime: Pick<IAgentRuntime, "emitEvent">
+  runtime: Pick<IAgentRuntime, "emit">
 ) {
   try {
     const result = streamText({
@@ -209,16 +231,16 @@ async function generateOllamaText(
 
     const out = []
     for await (const delta of result.textStream) {
-      process.stdout.write(delta);
-      runtime.emitEvent('textStream', delta)
+      runtime.emit('textStream', delta)
       out.push(delta)
     }
-    runtime.emitEvent('textStreamDone', true)
+    runtime.emit('textStreamDone', true)
     const ollamaResponse = out.join('')
 
     return ollamaResponse;
   } catch (error: unknown) {
-    logger.error({ err: error instanceof Error ? error : new Error(String(error)) }, "Error in generateOllamaText");
+    runtime.emit('textStreamDone', false)
+    logger.error({ error: error instanceof Error ? error : new Error(String(error)) }, "Error in generateOllamaText");
     return "Error generating text. Please try again later.";
   }
 }

@@ -1,5 +1,5 @@
 import type { IAgentRuntime, TextEmbeddingParams } from "@elizaos/core";
-import { logger, MAX_EMBEDDING_TOKENS } from "@elizaos/core";
+import { logger } from "@elizaos/core";
 import { embed } from "ai";
 import { createOllama } from "ollama-ai-provider";
 
@@ -29,11 +29,11 @@ export async function handleTextEmbedding(
           ? (params as TextEmbeddingParams).text || ""
           : "";
 
-    // Truncate to stay within embedding model token limits
-    const maxChars = MAX_EMBEDDING_TOKENS * 4; // ~4 chars per token
+    // Truncate to stay within embedding model token limits (~4 chars per token)
+    const maxChars = 8_000 * 4;
     if (text.length > maxChars) {
       logger.warn(
-        `[Ollama] Embedding input too long (~${Math.ceil(text.length / 4)} tokens), truncating to ~${MAX_EMBEDDING_TOKENS} tokens`
+        `[Ollama] Embedding input too long (~${Math.ceil(text.length / 4)} tokens), truncating to ~8000 tokens`
       );
       text = text.slice(0, maxChars);
     }

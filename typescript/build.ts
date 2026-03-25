@@ -6,7 +6,7 @@ const ROOT = resolve(dirname(import.meta.path));
 const DIST = join(ROOT, "dist");
 
 if (existsSync(DIST)) {
-  rmSync(DIST, { recursive: true });
+	rmSync(DIST, { recursive: true });
 }
 mkdirSync(DIST, { recursive: true });
 mkdirSync(join(DIST, "node"), { recursive: true });
@@ -15,47 +15,47 @@ mkdirSync(join(DIST, "cjs"), { recursive: true });
 
 console.log("Building Node.js ESM bundle...");
 await build({
-  entrypoints: [join(ROOT, "index.ts")],
-  outdir: join(DIST, "node"),
-  target: "node",
-  format: "esm",
-  splitting: false,
-  sourcemap: "linked",
-  minify: false,
-  external: ["@elizaos/core", "ai", "ollama-ai-provider"],
-  naming: {
-    entry: "index.node.js",
-  },
+	entrypoints: [join(ROOT, "index.ts")],
+	outdir: join(DIST, "node"),
+	target: "node",
+	format: "esm",
+	splitting: false,
+	sourcemap: "linked",
+	minify: false,
+	external: ["@elizaos/core", "ai", "ollama-ai-provider"],
+	naming: {
+		entry: "index.node.js",
+	},
 });
 
 console.log("Building Browser ESM bundle...");
 await build({
-  entrypoints: [join(ROOT, "index.browser.ts")],
-  outdir: join(DIST, "browser"),
-  target: "browser",
-  format: "esm",
-  splitting: false,
-  sourcemap: "linked",
-  minify: false,
-  external: ["@elizaos/core", "ai", "ollama-ai-provider"],
-  naming: {
-    entry: "index.browser.js",
-  },
+	entrypoints: [join(ROOT, "index.browser.ts")],
+	outdir: join(DIST, "browser"),
+	target: "browser",
+	format: "esm",
+	splitting: false,
+	sourcemap: "linked",
+	minify: false,
+	external: ["@elizaos/core", "ai", "ollama-ai-provider"],
+	naming: {
+		entry: "index.browser.js",
+	},
 });
 
 console.log("Building CJS bundle...");
 await build({
-  entrypoints: [join(ROOT, "index.ts")],
-  outdir: join(DIST, "cjs"),
-  target: "node",
-  format: "cjs",
-  splitting: false,
-  sourcemap: "linked",
-  minify: false,
-  external: ["@elizaos/core", "ai", "ollama-ai-provider"],
-  naming: {
-    entry: "index.node.cjs",
-  },
+	entrypoints: [join(ROOT, "index.ts")],
+	outdir: join(DIST, "cjs"),
+	target: "node",
+	format: "cjs",
+	splitting: false,
+	sourcemap: "linked",
+	minify: false,
+	external: ["@elizaos/core", "ai", "ollama-ai-provider"],
+	naming: {
+		entry: "index.node.cjs",
+	},
 });
 
 console.log("Generating TypeScript declarations...");
@@ -63,11 +63,11 @@ const { mkdir, writeFile } = await import("node:fs/promises");
 const { $ } = await import("bun");
 
 try {
-  await $`tsc --project tsconfig.build.json`;
+	await $`tsc --project tsconfig.build.json`;
 } catch {
-  console.warn(
-    "Warning: TypeScript declaration generation failed; continuing with bundled JS outputs only."
-  );
+	console.warn(
+		"Warning: TypeScript declaration generation failed; continuing with bundled JS outputs only.",
+	);
 }
 
 await mkdir("dist/node", { recursive: true });

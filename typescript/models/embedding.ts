@@ -1,6 +1,6 @@
 import type { IAgentRuntime, TextEmbeddingParams } from "@elizaos/core";
 import { logger } from "@elizaos/core";
-import { embed } from "ai";
+import { type EmbeddingModel, embed } from "ai";
 import { createOllama } from "ollama-ai-provider";
 
 import { getBaseURL, getEmbeddingModel } from "../utils/config";
@@ -42,7 +42,8 @@ export async function handleTextEmbedding(
 
     try {
       const embedParams = {
-        model: ollama.embedding(modelName),
+        // ollama-ai-provider still exposes older AI SDK model interfaces.
+        model: ollama.embedding(modelName) as unknown as EmbeddingModel,
         value: embeddingText,
       };
 

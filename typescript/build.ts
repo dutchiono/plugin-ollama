@@ -15,7 +15,7 @@ mkdirSync(join(DIST, "cjs"), { recursive: true });
 
 console.log("Building Node.js ESM bundle...");
 await build({
-  entrypoints: [join(ROOT, "index.ts")],
+  entrypoints: [join(ROOT, "index.node.ts")],
   outdir: join(DIST, "node"),
   target: "node",
   format: "esm",
@@ -45,7 +45,7 @@ await build({
 
 console.log("Building CJS bundle...");
 await build({
-  entrypoints: [join(ROOT, "index.ts")],
+  entrypoints: [join(ROOT, "index.node.ts")],
   outdir: join(DIST, "cjs"),
   target: "node",
   format: "cjs",
@@ -61,9 +61,10 @@ await build({
 console.log("Generating TypeScript declarations...");
 const { mkdir, writeFile } = await import("node:fs/promises");
 const { $ } = await import("bun");
+const tscPath = join(ROOT, "node_modules", ".bin", "tsc");
 
 try {
-  await $`tsc --project tsconfig.build.json`;
+  await $`${tscPath} --project tsconfig.build.json`;
 } catch {
   console.warn(
     "Warning: TypeScript declaration generation failed; continuing with bundled JS outputs only."

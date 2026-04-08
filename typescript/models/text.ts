@@ -1,6 +1,6 @@
 import type { GenerateTextParams, IAgentRuntime } from "@elizaos/core";
 import { logger } from "@elizaos/core";
-import { generateText } from "ai";
+import { generateText, type LanguageModel } from "ai";
 import { createOllama } from "ollama-ai-provider";
 
 import { getBaseURL, getLargeModel, getSmallModel } from "../utils/config";
@@ -21,7 +21,8 @@ async function generateOllamaText(
 ): Promise<string> {
   try {
     const generateParams = {
-      model: ollama(model),
+      // ollama-ai-provider still exposes older AI SDK model interfaces.
+      model: ollama(model) as unknown as LanguageModel,
       prompt: params.prompt,
       system: params.system,
       temperature: params.temperature,

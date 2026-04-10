@@ -12,7 +12,15 @@ _globalThis.AI_SDK_LOG_WARNINGS ??= false;
 
 import { handleTextEmbedding } from "./models/embedding";
 import { handleObjectLarge, handleObjectSmall } from "./models/object";
-import { handleTextLarge, handleTextSmall } from "./models/text";
+import {
+  handleActionPlanner,
+  handleResponseHandler,
+  handleTextLarge,
+  handleTextMedium,
+  handleTextMega,
+  handleTextNano,
+  handleTextSmall,
+} from "./models/text";
 import { getApiBase, getBaseURL } from "./utils/config";
 
 type ProcessEnvLike = Record<string, string | undefined>;
@@ -25,6 +33,11 @@ function getProcessEnv(): ProcessEnvLike {
 }
 
 const env = getProcessEnv();
+const TEXT_NANO_MODEL_TYPE = (ModelType.TEXT_NANO ?? "TEXT_NANO") as string;
+const TEXT_MEDIUM_MODEL_TYPE = (ModelType.TEXT_MEDIUM ?? "TEXT_MEDIUM") as string;
+const TEXT_MEGA_MODEL_TYPE = (ModelType.TEXT_MEGA ?? "TEXT_MEGA") as string;
+const RESPONSE_HANDLER_MODEL_TYPE = (ModelType.RESPONSE_HANDLER ?? "RESPONSE_HANDLER") as string;
+const ACTION_PLANNER_MODEL_TYPE = (ModelType.ACTION_PLANNER ?? "ACTION_PLANNER") as string;
 
 export const ollamaPlugin: Plugin = {
   name: "ollama",
@@ -32,9 +45,24 @@ export const ollamaPlugin: Plugin = {
 
   config: {
     OLLAMA_API_ENDPOINT: env.OLLAMA_API_ENDPOINT ?? null,
+    OLLAMA_NANO_MODEL: env.OLLAMA_NANO_MODEL ?? null,
     OLLAMA_SMALL_MODEL: env.OLLAMA_SMALL_MODEL ?? null,
     OLLAMA_MEDIUM_MODEL: env.OLLAMA_MEDIUM_MODEL ?? null,
     OLLAMA_LARGE_MODEL: env.OLLAMA_LARGE_MODEL ?? null,
+    OLLAMA_MEGA_MODEL: env.OLLAMA_MEGA_MODEL ?? null,
+    OLLAMA_RESPONSE_HANDLER_MODEL: env.OLLAMA_RESPONSE_HANDLER_MODEL ?? null,
+    OLLAMA_SHOULD_RESPOND_MODEL: env.OLLAMA_SHOULD_RESPOND_MODEL ?? null,
+    OLLAMA_ACTION_PLANNER_MODEL: env.OLLAMA_ACTION_PLANNER_MODEL ?? null,
+    OLLAMA_PLANNER_MODEL: env.OLLAMA_PLANNER_MODEL ?? null,
+    NANO_MODEL: env.NANO_MODEL ?? null,
+    MEDIUM_MODEL: env.MEDIUM_MODEL ?? null,
+    SMALL_MODEL: env.SMALL_MODEL ?? null,
+    LARGE_MODEL: env.LARGE_MODEL ?? null,
+    MEGA_MODEL: env.MEGA_MODEL ?? null,
+    RESPONSE_HANDLER_MODEL: env.RESPONSE_HANDLER_MODEL ?? null,
+    SHOULD_RESPOND_MODEL: env.SHOULD_RESPOND_MODEL ?? null,
+    ACTION_PLANNER_MODEL: env.ACTION_PLANNER_MODEL ?? null,
+    PLANNER_MODEL: env.PLANNER_MODEL ?? null,
     OLLAMA_EMBEDDING_MODEL: env.OLLAMA_EMBEDDING_MODEL ?? null,
   },
 
@@ -72,6 +100,13 @@ export const ollamaPlugin: Plugin = {
       return handleTextEmbedding(runtime, params);
     },
 
+    [TEXT_NANO_MODEL_TYPE]: async (
+      runtime: IAgentRuntime,
+      params: GenerateTextParams
+    ): Promise<string> => {
+      return handleTextNano(runtime, params);
+    },
+
     [ModelType.TEXT_SMALL]: async (
       runtime: IAgentRuntime,
       params: GenerateTextParams
@@ -79,11 +114,39 @@ export const ollamaPlugin: Plugin = {
       return handleTextSmall(runtime, params);
     },
 
+    [TEXT_MEDIUM_MODEL_TYPE]: async (
+      runtime: IAgentRuntime,
+      params: GenerateTextParams
+    ): Promise<string> => {
+      return handleTextMedium(runtime, params);
+    },
+
     [ModelType.TEXT_LARGE]: async (
       runtime: IAgentRuntime,
       params: GenerateTextParams
     ): Promise<string> => {
       return handleTextLarge(runtime, params);
+    },
+
+    [TEXT_MEGA_MODEL_TYPE]: async (
+      runtime: IAgentRuntime,
+      params: GenerateTextParams
+    ): Promise<string> => {
+      return handleTextMega(runtime, params);
+    },
+
+    [RESPONSE_HANDLER_MODEL_TYPE]: async (
+      runtime: IAgentRuntime,
+      params: GenerateTextParams
+    ): Promise<string> => {
+      return handleResponseHandler(runtime, params);
+    },
+
+    [ACTION_PLANNER_MODEL_TYPE]: async (
+      runtime: IAgentRuntime,
+      params: GenerateTextParams
+    ): Promise<string> => {
+      return handleActionPlanner(runtime, params);
     },
 
     [ModelType.OBJECT_SMALL]: async (

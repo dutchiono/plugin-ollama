@@ -52,11 +52,55 @@ export function getSmallModel(runtime: SettingsProvider): string {
   );
 }
 
+export function getNanoModel(runtime: SettingsProvider): string {
+  return (
+    getSetting(runtime, "OLLAMA_NANO_MODEL") ||
+    getSetting(runtime, "NANO_MODEL") ||
+    getSmallModel(runtime)
+  );
+}
+
+export function getMediumModel(runtime: SettingsProvider): string {
+  return (
+    getSetting(runtime, "OLLAMA_MEDIUM_MODEL") ||
+    getSetting(runtime, "MEDIUM_MODEL") ||
+    getSmallModel(runtime)
+  );
+}
+
 export function getLargeModel(runtime: SettingsProvider): string {
   return (
     getSetting(runtime, "OLLAMA_LARGE_MODEL") ||
     getSetting(runtime, "LARGE_MODEL") ||
     DEFAULT_LARGE_MODEL
+  );
+}
+
+export function getMegaModel(runtime: SettingsProvider): string {
+  return (
+    getSetting(runtime, "OLLAMA_MEGA_MODEL") ||
+    getSetting(runtime, "MEGA_MODEL") ||
+    getLargeModel(runtime)
+  );
+}
+
+export function getResponseHandlerModel(runtime: SettingsProvider): string {
+  return (
+    getSetting(runtime, "OLLAMA_RESPONSE_HANDLER_MODEL") ||
+    getSetting(runtime, "OLLAMA_SHOULD_RESPOND_MODEL") ||
+    getSetting(runtime, "RESPONSE_HANDLER_MODEL") ||
+    getSetting(runtime, "SHOULD_RESPOND_MODEL") ||
+    getNanoModel(runtime)
+  );
+}
+
+export function getActionPlannerModel(runtime: SettingsProvider): string {
+  return (
+    getSetting(runtime, "OLLAMA_ACTION_PLANNER_MODEL") ||
+    getSetting(runtime, "OLLAMA_PLANNER_MODEL") ||
+    getSetting(runtime, "ACTION_PLANNER_MODEL") ||
+    getSetting(runtime, "PLANNER_MODEL") ||
+    getMediumModel(runtime)
   );
 }
 

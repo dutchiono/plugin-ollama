@@ -1,10 +1,26 @@
-import type { GenerateTextParams, IAgentRuntime } from "@elizaos/core";
-import { logger } from "@elizaos/core";
+import type { GenerateTextParams, IAgentRuntime, ModelTypeName } from "@elizaos/core";
+import { logger, ModelType } from "@elizaos/core";
 import { generateText, type LanguageModel } from "ai";
 import { createOllama } from "ollama-ai-provider";
 
-import { getBaseURL, getLargeModel, getSmallModel } from "../utils/config";
+import {
+  getActionPlannerModel,
+  getBaseURL,
+  getLargeModel,
+  getMediumModel,
+  getMegaModel,
+  getNanoModel,
+  getResponseHandlerModel,
+  getSmallModel,
+} from "../utils/config";
 import { ensureModelAvailable } from "./availability";
+
+const TEXT_NANO_MODEL_TYPE = (ModelType.TEXT_NANO ?? "TEXT_NANO") as ModelTypeName;
+const TEXT_MEDIUM_MODEL_TYPE = (ModelType.TEXT_MEDIUM ?? "TEXT_MEDIUM") as ModelTypeName;
+const TEXT_MEGA_MODEL_TYPE = (ModelType.TEXT_MEGA ?? "TEXT_MEGA") as ModelTypeName;
+const RESPONSE_HANDLER_MODEL_TYPE = (ModelType.RESPONSE_HANDLER ??
+  "RESPONSE_HANDLER") as ModelTypeName;
+const ACTION_PLANNER_MODEL_TYPE = (ModelType.ACTION_PLANNER ?? "ACTION_PLANNER") as ModelTypeName;
 
 async function generateOllamaText(
   ollama: ReturnType<typeof createOllama>,
@@ -40,44 +56,39 @@ async function generateOllamaText(
   }
 }
 
-export async function handleTextSmall(
-  runtime: IAgentRuntime,
-  { prompt, stopSequences = [] }: GenerateTextParams
-): Promise<string> {
-  try {
-    const temperature = 0.7;
-    const frequency_penalty = 0.7;
-    const presence_penalty = 0.7;
-    const max_response_length = 8000;
+type TextModelType =
+  | typeof TEXT_NANO_MODEL_TYPE
+  | typeof ModelType.TEXT_SMALL
+  | typeof TEXT_MEDIUM_MODEL_TYPE
+  | typeof ModelType.TEXT_LARGE
+  | typeof TEXT_MEGA_MODEL_TYPE
+  | typeof RESPONSE_HANDLER_MODEL_TYPE
+  | typeof ACTION_PLANNER_MODEL_TYPE;
 
-    const baseURL = getBaseURL(runtime);
-    const customFetch = runtime.fetch ?? undefined;
-    const ollama = createOllama({
-      fetch: customFetch,
-      baseURL,
-    });
-
-    const model = getSmallModel(runtime);
-    logger.log(`[Ollama] Using TEXT_SMALL model: ${model}`);
-    await ensureModelAvailable(model, baseURL, customFetch);
-
-    return await generateOllamaText(ollama, model, {
-      prompt,
-      system: runtime.character?.system ?? undefined,
-      temperature,
-      maxTokens: max_response_length,
-      frequencyPenalty: frequency_penalty,
-      presencePenalty: presence_penalty,
-      stopSequences,
-    });
-  } catch (error) {
-    logger.error({ error }, "Error in TEXT_SMALL model");
-    return "Error generating text. Please try again later.";
+function getModelNameForType(runtime: IAgentRuntime, modelType: TextModelType): string {
+  switch (modelType) {
+    case TEXT_NANO_MODEL_TYPE:
+      return getNanoModel(runtime);
+    case TEXT_MEDIUM_MODEL_TYPE:
+      return getMediumModel(runtime);
+    case ModelType.TEXT_SMALL:
+      return getSmallModel(runtime);
+    case ModelType.TEXT_LARGE:
+      return getLargeModel(runtime);
+    case TEXT_MEGA_MODEL_TYPE:
+      return getMegaModel(runtime);
+    case RESPONSE_HANDLER_MODEL_TYPE:
+      return getResponseHandlerModel(runtime);
+    case ACTION_PLANNER_MODEL_TYPE:
+      return getActionPlannerModel(runtime);
+    default:
+      return getLargeModel(runtime);
   }
 }
 
-export async function handleTextLarge(
+async function handleTextWithModelType(
   runtime: IAgentRuntime,
+  modelType: TextModelType,
   {
     prompt,
     stopSequences = [],
@@ -88,7 +99,6 @@ export async function handleTextLarge(
   }: GenerateTextParams
 ): Promise<string> {
   try {
-    const model = getLargeModel(runtime);
     const baseURL = getBaseURL(runtime);
     const customFetch = runtime.fetch ?? undefined;
     const ollama = createOllama({
@@ -96,8 +106,10 @@ export async function handleTextLarge(
       baseURL,
     });
 
-    logger.log(`[Ollama] Using TEXT_LARGE model: ${model}`);
+    const model = getModelNameForType(runtime, modelType);
+    logger.log(`[Ollama] Using ${modelType} model: ${model}`);
     await ensureModelAvailable(model, baseURL, customFetch);
+
     return await generateOllamaText(ollama, model, {
       prompt,
       system: runtime.character?.system ?? undefined,
@@ -108,7 +120,56 @@ export async function handleTextLarge(
       stopSequences,
     });
   } catch (error) {
-    logger.error({ error }, "Error in TEXT_LARGE model");
+    logger.error({ error }, `Error in ${modelType} model`);
     return "Error generating text. Please try again later.";
   }
+}
+
+export async function handleTextSmall(
+  runtime: IAgentRuntime,
+  params: GenerateTextParams
+): Promise<string> {
+  return handleTextWithModelType(runtime, ModelType.TEXT_SMALL, params);
+}
+
+export async function handleTextNano(
+  runtime: IAgentRuntime,
+  params: GenerateTextParams
+): Promise<string> {
+  return handleTextWithModelType(runtime, TEXT_NANO_MODEL_TYPE, params);
+}
+
+export async function handleTextMedium(
+  runtime: IAgentRuntime,
+  params: GenerateTextParams
+): Promise<string> {
+  return handleTextWithModelType(runtime, TEXT_MEDIUM_MODEL_TYPE, params);
+}
+
+export async function handleTextLarge(
+  runtime: IAgentRuntime,
+  params: GenerateTextParams
+): Promise<string> {
+  return handleTextWithModelType(runtime, ModelType.TEXT_LARGE, params);
+}
+
+export async function handleTextMega(
+  runtime: IAgentRuntime,
+  params: GenerateTextParams
+): Promise<string> {
+  return handleTextWithModelType(runtime, TEXT_MEGA_MODEL_TYPE, params);
+}
+
+export async function handleResponseHandler(
+  runtime: IAgentRuntime,
+  params: GenerateTextParams
+): Promise<string> {
+  return handleTextWithModelType(runtime, RESPONSE_HANDLER_MODEL_TYPE, params);
+}
+
+export async function handleActionPlanner(
+  runtime: IAgentRuntime,
+  params: GenerateTextParams
+): Promise<string> {
+  return handleTextWithModelType(runtime, ACTION_PLANNER_MODEL_TYPE, params);
 }

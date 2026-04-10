@@ -123,7 +123,8 @@ export const ollamaPlugin: Plugin = {
           name: "ollama_test_text_embedding",
           fn: async (runtime: IAgentRuntime) => {
             try {
-              const embedding = await runtime.useModel(ModelType.TEXT_EMBEDDING, {
+              const runModel = runtime.useModel.bind(runtime);
+              const embedding = await runModel(ModelType.TEXT_EMBEDDING, {
                 text: "Hello, world!",
               });
               logger.log({ embedding }, "Generated embedding");
@@ -136,7 +137,8 @@ export const ollamaPlugin: Plugin = {
           name: "ollama_test_text_large",
           fn: async (runtime: IAgentRuntime) => {
             try {
-              const text = await runtime.useModel(ModelType.TEXT_LARGE, {
+              const runModel = runtime.useModel.bind(runtime);
+              const text = await runModel(ModelType.TEXT_LARGE, {
                 prompt: "What is the nature of reality in 10 words?",
               });
               if (text.length === 0) {
@@ -153,7 +155,8 @@ export const ollamaPlugin: Plugin = {
           name: "ollama_test_text_small",
           fn: async (runtime: IAgentRuntime) => {
             try {
-              const text = await runtime.useModel(ModelType.TEXT_SMALL, {
+              const runModel = runtime.useModel.bind(runtime);
+              const text = await runModel(ModelType.TEXT_SMALL, {
                 prompt: "What is the nature of reality in 10 words?",
               });
               if (text.length === 0) {
@@ -170,7 +173,8 @@ export const ollamaPlugin: Plugin = {
           name: "ollama_test_object_small",
           fn: async (runtime: IAgentRuntime) => {
             try {
-              const object = await runtime.useModel(ModelType.OBJECT_SMALL, {
+              const runModel = runtime.useModel.bind(runtime);
+              const object = await runModel(ModelType.OBJECT_SMALL, {
                 prompt:
                   "Generate a JSON object representing a user profile with name, age, and hobbies",
                 temperature: 0.7,
@@ -186,7 +190,8 @@ export const ollamaPlugin: Plugin = {
           name: "ollama_test_object_large",
           fn: async (runtime: IAgentRuntime) => {
             try {
-              const object = await runtime.useModel(ModelType.OBJECT_LARGE, {
+              const runModel = runtime.useModel.bind(runtime);
+              const object = await runModel(ModelType.OBJECT_LARGE, {
                 prompt:
                   "Generate a detailed JSON object representing a restaurant with name, cuisine type, menu items with prices, and customer reviews",
                 temperature: 0.7,

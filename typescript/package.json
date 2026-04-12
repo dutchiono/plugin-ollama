@@ -46,11 +46,11 @@
     "@types/bun": "^1.3.11",
     "@types/node": "^25.0.3",
     "typescript": "^5.9.3",
-    "@elizaos/core": "workspace:*",
+    "@elizaos/core": "alpha",
     "vitest": "^4.0.0"
   },
   "peerDependencies": {
-    "@elizaos/core": "workspace:*"
+    "@elizaos/core": "alpha"
   },
   "scripts": {
     "dev": "bun run build.ts --watch",

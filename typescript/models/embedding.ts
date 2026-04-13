@@ -43,7 +43,7 @@ export async function handleTextEmbedding(
     try {
       const embedParams = {
         // ollama-ai-provider still exposes older AI SDK model interfaces.
-        model: ollama.embedding(modelName) as unknown as EmbeddingModel<string>,
+        model: ollama.embedding(modelName) as unknown as EmbeddingModel,
         value: embeddingText,
       };
 

@@ -54,14 +54,14 @@
   },
   "scripts": {
     "dev": "bun run build.ts --watch",
-    "lint": "../../../node_modules/.bin/biome check --write --unsafe .",
+    "lint": "bunx @biomejs/biome check --write --unsafe .",
     "clean": "rm -rf dist .turbo node_modules .turbo-tsconfig.json tsconfig.tsbuildinfo",
     "format": "../../../node_modules/.bin/biome format --write .",
     "format:check": "../../../node_modules/.bin/biome format .",
     "typecheck": "tsc --noEmit --noCheck -p tsconfig.json",
     "test": "vitest run __tests__/ --passWithNoTests",
     "test:unit": "vitest run __tests__/",
-    "lint:check": "../../../node_modules/.bin/biome check .",
+    "lint:check": "bunx @biomejs/biome check .",
     "build": "bun run build.ts",
     "build:ts": "bun run build.ts"
   },

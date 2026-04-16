@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+from collections.abc import AsyncGenerator
 
 import pytest
 
@@ -13,7 +14,7 @@ def config() -> OllamaConfig:
 
 
 @pytest.fixture
-async def client(config: OllamaConfig) -> OllamaClient:
+async def client(config: OllamaConfig) -> AsyncGenerator[OllamaClient, None]:
     async with OllamaClient(config) as client:
         yield client
 
